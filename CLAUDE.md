@@ -22,8 +22,10 @@
 
 - `build/deploy.sh`, `logs.sh`, `shot.sh` and `crop.sh` are rig-specific and gitignored: they
   exist only on the dev box, not in a fresh clone.
-- `./build/deploy.sh` builds **Debug** (`CONFIG=Release` for the shipping build) and copies the DLL to the r2modman **Mods** profile on the
-  gaming rig over SSH, replacing it atomically. A running game keeps the old DLL until relaunch;
+- `./build/deploy.sh` builds **Debug** (`CONFIG=Release` for the shipping build) and copies the DLL to the r2modman **Default** profile on the
+  gaming rig over SSH, replacing it atomically. Default is the only profile the user plays; the DLL
+  goes into r2modman's `Jumpingmushroom-DamageSplash` folder, over the Thunderstore install, so
+  there is never a second copy with the same plugin GUID. A running game keeps the old DLL until relaunch;
   never overwrite the DLL in place while the game runs (Mono maps it; the next reflection throws).
 - The rig's login shell is fish: wrap anything non-trivial in `bash -c '...'`.
 - The build box's dotnet SDK needs `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`; the scripts set it.

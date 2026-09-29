@@ -120,6 +120,7 @@ namespace DamageSplash.Core
                 s.SizeScale = 1.5f;
                 s.Duration = Mathf.Max(3f, s.Duration);
             }
+            Trace.Number(type, text, mySelf, hasHit, hit, s, tier);
             return s;
         }
 

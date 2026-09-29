@@ -87,8 +87,7 @@ namespace DamageSplash.Core
             }
             if ((pos - _current.Pos).sqrMagnitude > MatchDistanceSq)
             {
-                if (PluginConfig.Verbose.Value)
-                    DamageSplashPlugin.Log.LogDebug("context ignored: text at " + pos + " is not the hit at " + _current.Pos);
+                Trace.ContextIgnored(pos, _current.Pos);
                 info = default(HitInfo);
                 return false;
             }

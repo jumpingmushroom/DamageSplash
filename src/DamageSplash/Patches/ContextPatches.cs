@@ -88,8 +88,10 @@ namespace DamageSplash.Patches
                 // What the health bar loses: ApplyDamage scales a player's damage by the world's
                 // damage-taken setting after the number is shown, and skips hits under 0.1.
                 float taken = info.Damage * Game.m_localDamgeTakenRate;
-                if (taken > 0.1f && taken / info.MaxHealth >= PluginConfig.EdgeFlashPercent.Value)
+                bool flash = taken > 0.1f && taken / info.MaxHealth >= PluginConfig.EdgeFlashPercent.Value;
+                if (flash)
                     EdgeFlash.Trigger();
+                Trace.SelfHit(taken, info.MaxHealth, flash);
             }
         }
 
@@ -120,8 +122,11 @@ namespace DamageSplash.Patches
             try
             {
                 Splash spawned = HitContext.Spawned;
-                if (spawned != null && PluginConfig.KillEnabled.Value && HitContext.WasAlive && __instance.GetHealth() <= 0f)
+                bool killed = HitContext.Has && HitContext.WasAlive && __instance.GetHealth() <= 0f;
+                if (spawned != null && PluginConfig.KillEnabled.Value && killed)
                     Styles.ApplyKill(spawned);
+                if (killed)
+                    Trace.Kill(__instance.m_name, spawned != null, __instance.transform.position);
             }
             catch (Exception ex)
             {

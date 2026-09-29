@@ -74,7 +74,10 @@ namespace DamageSplash.Patches
                 return;
 
             if (!Allowed(type, mySelf, pos))
+            {
+                Trace.Hidden(type, text);
                 return;
+            }
 
             Style style = Styles.Resolve(type, text, mySelf, pos);
 
@@ -82,8 +85,11 @@ namespace DamageSplash.Patches
             // kill hook restyles whichever number this hit ended up in, merged or new, if the
             // hit turns out to have been fatal.
             int mergeKey = Merger.KeyFor(style, type, mySelf);
-            Splash splash = Merger.TryMerge(style, type, mergeKey, pos)
-                ?? SplashPool.Spawn(style, style.Text, pos, distance, type, mergeKey);
+            Splash splash = Merger.TryMerge(style, type, mergeKey, pos);
+            if (splash != null)
+                Trace.Merged(splash);
+            else
+                splash = SplashPool.Spawn(style, style.Text, pos, distance, type, mergeKey);
             HitContext.SetSpawned(pos, splash);
         }
 

@@ -36,6 +36,13 @@ namespace DamageSplash.Core
                         case "stats": Say(args.Context, Stats()); break;
                         case "conflicts": Conflicts(args.Context); break;
                         case "flash": EdgeFlash.Trigger(); Say(args.Context, "DamageSplash: " + (EdgeFlash.Ready ? "flashed" : "no canvas to flash on yet")); break;
+#if DEBUG
+                        case "trace":
+                            if (args.Length > 2 && args[2].ToLowerInvariant() == "reset")
+                                Trace.Reset();
+                            Say(args.Context, Trace.Summary());
+                            break;
+#endif
                         case "on": PluginConfig.Enabled.Value = true; Say(args.Context, "DamageSplash: on"); break;
                         case "off": PluginConfig.Enabled.Value = false; Say(args.Context, "DamageSplash: off (vanilla numbers)"); break;
                         default:
