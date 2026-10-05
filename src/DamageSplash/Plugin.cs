@@ -18,7 +18,7 @@ namespace DamageSplash
     {
         public const string PluginGuid = "com.jumpingmushroom.damagesplash";
         public const string PluginName = "DamageSplash";
-        public const string PluginVersion = "0.1.3";
+        public const string PluginVersion = "0.2.0";
 
         internal static ManualLogSource Log;
 
