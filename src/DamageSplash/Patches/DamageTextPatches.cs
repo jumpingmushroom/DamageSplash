@@ -73,13 +73,17 @@ namespace DamageSplash.Patches
                 || SplashPool.ActiveCount >= PluginConfig.MaxAlive.Value))
                 return;
 
-            if (!Allowed(type, mySelf, pos))
+            // Matched once here and handed on: each TryMatch miss is traced.
+            HitInfo hit;
+            bool hasHit = HitContext.TryMatch(pos, out hit);
+
+            if (!Allowed(type, mySelf, pos, hasHit, hit))
             {
                 Trace.Hidden(type, text);
                 return;
             }
 
-            Style style = Styles.Resolve(type, text, mySelf, pos);
+            Style style = Styles.Resolve(type, text, mySelf, hasHit, hit);
 
             // Feed a number already floating over this victim rather than adding another. The
             // kill hook restyles whichever number this hit ended up in, merged or new, if the
@@ -89,7 +93,7 @@ namespace DamageSplash.Patches
             if (splash != null)
                 Trace.Merged(splash);
             else
-                splash = SplashPool.Spawn(style, style.Text, pos, distance, type, mergeKey);
+                splash = SplashPool.Spawn(style, style.Text, pos, distance, mergeKey);
             HitContext.SetSpawned(pos, splash);
         }
 
@@ -100,7 +104,7 @@ namespace DamageSplash.Patches
         /// same way, and are recognised by where they land (OutgoingHits). Blocks, heals, bonuses
         /// and "too hard" are not damage numbers and always show.
         /// </summary>
-        private static bool Allowed(DamageText.TextType type, bool mySelf, Vector3 pos)
+        private static bool Allowed(DamageText.TextType type, bool mySelf, Vector3 pos, bool hasHit, HitInfo hit)
         {
             string mode = PluginConfig.Visibility.Value;
             if (mode == PluginConfig.VisibilityAll)
@@ -113,8 +117,7 @@ namespace DamageSplash.Patches
             if (mySelf)
                 return true;
 
-            HitInfo hit;
-            if (HitContext.TryMatch(pos, out hit))
+            if (hasHit)
                 return hit.AttackerIsLocal || hit.TargetIsLocalPlayer;
             return OutgoingHits.Matches(pos);
         }

@@ -41,12 +41,22 @@ namespace DamageSplash.Patches
 
         private static void SetContext(Character target, HitData hit, bool showDamageText)
         {
-            if (hit == null || !showDamageText || !PluginConfig.Enabled.Value || !PluginConfig.UseHitContext.Value)
+            if (hit == null || !showDamageText || !PluginConfig.Enabled.Value)
                 return;
             // ApplyDamage returns without a number in these cases; leave no context behind.
             if (target.IsDead() || target.IsDebugFlying() || target.IsTeleporting())
                 return;
 
+            // The flash reads the hit directly, so it does not depend on UseHitContext.
+            if (ReferenceEquals(target, Player.m_localPlayer))
+                FlashIfHeavy(target, hit);
+
+            if (PluginConfig.UseHitContext.Value)
+                HitContext.Set(Describe(target, hit));
+        }
+
+        private static HitInfo Describe(Character target, HitData hit)
+        {
             bool dot = IsOverTime(hit.m_hitType);
             bool combat = hit.m_hitType == HitData.HitType.EnemyHit || hit.m_hitType == HitData.HitType.PlayerHit;
 
@@ -75,24 +85,24 @@ namespace DamageSplash.Patches
                 StaggerCrit = combat && !target.IsPlayer() && target.IsStaggering(),
             };
 
-            info.Majority = hit.m_damage.GetMajorityDamageType();
-            info.Elemental = (info.Majority & HitData.DamageType.Elemental) != 0
-                || info.Majority == HitData.DamageType.Poison
-                || info.Majority == HitData.DamageType.Spirit;
+            HitContext.Classify(ref info, hit);
+            return info;
+        }
 
-            HitContext.Set(info);
-
-            if (info.TargetIsLocalPlayer && PluginConfig.EdgeFlash.Value && info.MaxHealth > 0f
-                && !target.InGodMode() && !target.InGhostMode())
-            {
-                // What the health bar loses: ApplyDamage scales a player's damage by the world's
-                // damage-taken setting after the number is shown, and skips hits under 0.1.
-                float taken = info.Damage * Game.m_localDamgeTakenRate;
-                bool flash = taken > 0.1f && taken / info.MaxHealth >= PluginConfig.EdgeFlashPercent.Value;
-                if (flash)
-                    EdgeFlash.Trigger();
-                Trace.SelfHit(taken, info.MaxHealth, flash);
-            }
+        private static void FlashIfHeavy(Character target, HitData hit)
+        {
+            if (!PluginConfig.EdgeFlash.Value || target.InGodMode() || target.InGhostMode())
+                return;
+            float maxHealth = target.GetMaxHealth();
+            if (maxHealth <= 0f)
+                return;
+            // What the health bar loses: ApplyDamage scales a player's damage by the world's
+            // damage-taken setting after the number is shown, and skips hits under 0.1.
+            float taken = hit.GetTotalDamage() * Game.m_localDamgeTakenRate;
+            bool flash = taken > 0.1f && taken / maxHealth >= PluginConfig.EdgeFlashPercent.Value;
+            if (flash)
+                EdgeFlash.Trigger();
+            Trace.SelfHit(taken, maxHealth, flash);
         }
 
         private static int _sneakTarget;

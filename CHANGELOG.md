@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Trees, logs, rocks, ore and buildings size their numbers by the share of their health a hit
+  took, as creatures already did, instead of by a fixed damage threshold that drew every axe
+  swing big. A chunk of an ore deposit counts as its own health, since that is what breaks.
+- With **Mine** visibility, your own hits on trees, rocks and buildings you own are recognised
+  from the hit itself.
+- The screen-edge flash no longer turns off along with **UseHitContext**; it has its own switch.
+- `splash flash` says when the flash is turned off instead of blaming a missing canvas.
+
 ## 0.1.3
 
 - The development command file (`DevCommandFile`) is gone from release builds. It let a text

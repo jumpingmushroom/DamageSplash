@@ -54,11 +54,10 @@ namespace DamageSplash.Core
             _blocked = null;
         }
 
-        public static Style Resolve(DamageText.TextType type, string text, bool mySelf, Vector3 pos)
+        /// <param name="hasHit">Whether <paramref name="hit"/> is this number's context, from
+        /// HitContext.TryMatch.</param>
+        public static Style Resolve(DamageText.TextType type, string text, bool mySelf, bool hasHit, HitInfo hit)
         {
-            HitInfo hit;
-            bool hasHit = HitContext.TryMatch(pos, out hit);
-
             var s = new Style();
             s.Font = Fonts.Resolve(PluginConfig.FontName.Value);
             s.FauxBold = PluginConfig.FauxBold.Value;
@@ -171,7 +170,7 @@ namespace DamageSplash.Core
         /// <summary>The number as a number: from the hit where there is one, parsed otherwise.</summary>
         private static float Amount(bool hasHit, HitInfo hit, string text)
         {
-            if (hasHit)
+            if (hasHit && hit.Damage >= 0f)
                 return hit.Damage;
             float amount;
             return float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out amount) ? amount : 0f;

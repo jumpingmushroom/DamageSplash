@@ -41,8 +41,6 @@ namespace DamageSplash.Core
         /// </summary>
         public static bool FreezeMotion { get; private set; }
 
-        public static bool Running => _queue.Count > 0;
-
         /// <param name="hold">Seconds each demo number stays, so a screenshot can be taken at
         /// leisure; 0 uses the configured duration.</param>
         public static string Start(float hold = 0f)

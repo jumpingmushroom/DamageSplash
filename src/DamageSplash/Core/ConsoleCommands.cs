@@ -35,7 +35,7 @@ namespace DamageSplash.Core
                         case "reload": PluginConfig.Reload(); Say(args.Context, "DamageSplash: config reloaded from disk."); break;
                         case "stats": Say(args.Context, Stats()); break;
                         case "conflicts": Conflicts(args.Context); break;
-                        case "flash": EdgeFlash.Trigger(); Say(args.Context, "DamageSplash: " + (EdgeFlash.Ready ? "flashed" : "no canvas to flash on yet")); break;
+                        case "flash": Flash(args.Context); break;
 #if DEBUG
                         case "trace":
                             if (args.Length > 2 && args[2].ToLowerInvariant() == "reset")
@@ -91,32 +91,40 @@ namespace DamageSplash.Core
 
         private static void Preset(Terminal.ConsoleEventArgs args)
         {
-            string name = args.Length > 2 ? args[2] : "";
-            foreach (string p in PluginConfig.PresetNames)
-            {
-                if (string.Equals(p, name, System.StringComparison.OrdinalIgnoreCase) && p != PluginConfig.PresetCustom)
-                {
-                    PluginConfig.ApplyPreset(p);
-                    Say(args.Context, "DamageSplash: preset " + p);
-                    return;
-                }
-            }
-            Say(args.Context, "DamageSplash: preset is " + PluginConfig.Preset.Value + "; choose " + string.Join(" | ", PluginConfig.PresetNames));
+            Choose(args, PluginConfig.PresetNames, PluginConfig.ApplyPreset, "preset", PluginConfig.Preset.Value);
         }
 
         private static void Anim(Terminal.ConsoleEventArgs args)
         {
+            Choose(args, PluginConfig.AnimPresetNames, PluginConfig.ApplyAnimPreset, "animation", PluginConfig.AnimPreset.Value);
+        }
+
+        /// <summary>Apply the named choice from <paramref name="names"/>, or list them. Custom
+        /// is a state, not something to pick.</summary>
+        private static void Choose(Terminal.ConsoleEventArgs args, string[] names, System.Action<string> apply, string what, string current)
+        {
             string name = args.Length > 2 ? args[2] : "";
-            foreach (string p in PluginConfig.AnimPresetNames)
+            foreach (string p in names)
             {
                 if (string.Equals(p, name, System.StringComparison.OrdinalIgnoreCase) && p != PluginConfig.PresetCustom)
                 {
-                    PluginConfig.ApplyAnimPreset(p);
-                    Say(args.Context, "DamageSplash: animation " + p);
+                    apply(p);
+                    Say(args.Context, "DamageSplash: " + what + " " + p);
                     return;
                 }
             }
-            Say(args.Context, "DamageSplash: animation is " + PluginConfig.AnimPreset.Value + "; choose " + string.Join(" | ", PluginConfig.AnimPresetNames));
+            Say(args.Context, "DamageSplash: " + what + " is " + current + "; choose " + string.Join(" | ", names));
+        }
+
+        private static void Flash(Terminal ctx)
+        {
+            if (!PluginConfig.EdgeFlash.Value)
+            {
+                Say(ctx, "DamageSplash: the edge flash is off (splash set EdgeFlash true)");
+                return;
+            }
+            EdgeFlash.Trigger();
+            Say(ctx, "DamageSplash: " + (EdgeFlash.Ready ? "flashed" : "no canvas to flash on yet"));
         }
 
         private static void FontList(Terminal ctx)

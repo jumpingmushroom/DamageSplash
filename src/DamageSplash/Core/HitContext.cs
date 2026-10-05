@@ -11,7 +11,7 @@ namespace DamageSplash.Core
     {
         public bool Valid;
         public Vector3 Pos;          // where the number will appear, for pairing
-        public float Damage;         // the number that will be shown
+        public float Damage;         // the number that will be shown; negative when only the text knows it
         public float MaxHealth;      // 0 when unknown
         public int TargetId;         // identity for merging ticks on the same victim
         public int Frame;            // stamped by Set; a context from another frame never pairs
@@ -53,6 +53,16 @@ namespace DamageSplash.Core
             info.Valid = true;
             info.Frame = Time.frameCount;
             _current = info;
+        }
+
+        /// <summary>Fill in the hit's majority damage type and whether it counts as elemental,
+        /// which is what picks the tint.</summary>
+        public static void Classify(ref HitInfo info, HitData hit)
+        {
+            info.Majority = hit.m_damage.GetMajorityDamageType();
+            info.Elemental = (info.Majority & HitData.DamageType.Elemental) != 0
+                || info.Majority == HitData.DamageType.Poison
+                || info.Majority == HitData.DamageType.Spirit;
         }
 
         public static void Clear()

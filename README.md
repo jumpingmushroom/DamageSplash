@@ -11,7 +11,8 @@ and makes them mean something.
 - **A readable face**: bold, outlined, with a pop on arrival and an arc instead of a straight
   drift. Three looks to start from, of which **Vanilla** reproduces the stock appearance exactly.
 - **Size means impact**: a number is sized by the share of the target's health it took, so the
-  same damage reads big on a greyling and small on a fuling berserker.
+  same damage reads big on a greyling and small on a fuling berserker. Trees, rocks, ore and
+  buildings are sized the same way, by how much of them a swing took.
 - **Sneak attacks, hits on staggered enemies and killing blows** get their own colour and a tag.
   Those first two are the only damage multipliers Valheim has, so they are its honest crits.
 - **Damage over time** is tinted by element, and repeated ticks on one victim add into a single

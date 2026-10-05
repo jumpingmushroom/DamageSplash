@@ -3,9 +3,11 @@ using BepInEx.Logging;
 using DamageSplash.Core;
 using DamageSplash.Patches;
 using HarmonyLib;
+using UnityEngine;
+#if DEBUG
 using System;
 using System.IO;
-using UnityEngine;
+#endif
 
 namespace DamageSplash
 {

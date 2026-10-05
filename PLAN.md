@@ -357,9 +357,16 @@ Mirrors Recount's `ConsoleCommands.cs`.
 - **Context leak.** `ShowText` inside `ApplyDamage` is the only DamageText call on that stack,
   but `ApplyDamage` can recurse via status effects on death. Clear `HitContext.Current` in the
   postfix and pair by proximity to `hit.m_point`, never by "whatever is current".
-- **Percent tiers on non-characters.** Trees, rocks and structures have health but our context
-  hook is Character-only. v1 uses absolute tiers for them; a later `IDestructible` hook could
-  add percent for `WearNTear`/`TreeBase` if it feels wrong in practice.
+- ~~**Percent tiers on non-characters.**~~ Done in 0.2.0 (`Patches/ObjectContextPatches.cs`),
+  after the live check showed every chop drawn Big. The damage handlers of `TreeBase`,
+  `TreeLog`, `Destructible`, `WearNTear`, `MineRock` (`RPC_Hit`) and `MineRock5` (`DamageArea`)
+  each show their number after resistances and before the health drops, on the owner, so a
+  prefix leaves a context with the maximum health, paired by position as for creatures. The
+  damage itself is read from the text (`HitInfo.Damage` is -1), since resistances apply after
+  the prefix. Max health includes the world-level multiplier (`m_worldLevelMineHPMultiplier`;
+  `WearNTear` folds its own into `m_health` in Awake). `MineRock5` draws at the hit chunk's
+  collider centre when `m_hitEffectAreaCenter`, and its percent is of one chunk. No tags:
+  felling a tree is not a kill. Objects another client owns still use the absolute fallback.
 - **Numbers before difficulty scaling.** Vanilla shows `totalDamage` before the per-player and
   world-level multipliers; the health bar loses a different amount. Match vanilla (show the same
   number); note it in the README FAQ because Recount users will notice the mismatch.

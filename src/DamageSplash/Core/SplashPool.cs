@@ -24,7 +24,6 @@ namespace DamageSplash.Core
         public float FirstSpawn;
         public AnimParams Anim;
         public Color Color;
-        public DamageText.TextType Type;
         public bool Visible;
     }
 
@@ -97,7 +96,7 @@ namespace DamageSplash.Core
             return null;
         }
 
-        public static Splash Spawn(Style style, string text, Vector3 worldPos, float distance, DamageText.TextType type, int mergeKey = 0)
+        public static Splash Spawn(Style style, string text, Vector3 worldPos, float distance, int mergeKey = 0)
         {
             if (!_ready || _parent == null)
                 return null;
@@ -136,7 +135,6 @@ namespace DamageSplash.Core
             s.MergeKey = mergeKey;
             s.FirstSpawn = Time.time;
 
-            s.Type = type;
             s.Color = style.Color;
             s.Anim = style.Anim;
             s.Duration = style.Duration;

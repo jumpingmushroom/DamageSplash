@@ -25,6 +25,7 @@ and the whole animation, including five motion presets from a gentle pop to a bo
 
 - **Size means impact.** A number is sized by the share of the target's health it took, so 30
   damage reads big on a greyling and small on a fuling berserker. No fixed threshold can say both.
+  Trees, rocks, ore and buildings are sized the same way, by how much of them a swing took.
 - **Sneak attacks and hits on staggered enemies** get their own colour and a tag. Those are the
   two damage multipliers Valheim actually has, so they are the honest equivalent of a crit.
 - **Killing blows** get a tag, the largest size and a moment longer on screen.

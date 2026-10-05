@@ -39,9 +39,9 @@ namespace DamageSplash.Core
               .Append(" tier ").Append(tier);
             if (hasHit)
             {
-                sb.Append(" ctx dmg ").Append(F(hit.Damage)).Append(" / max ").Append(F(hit.MaxHealth));
+                sb.Append(" ctx dmg ").Append(F(s.Value)).Append(" / max ").Append(F(hit.MaxHealth));
                 if (hit.MaxHealth > 0f)
-                    sb.Append(" (").Append(Mathf.RoundToInt(hit.Damage / hit.MaxHealth * 100f)).Append("%)");
+                    sb.Append(" (").Append(Mathf.RoundToInt(s.Value / hit.MaxHealth * 100f)).Append("%)");
                 sb.Append(" type ").Append(hit.Majority);
                 if (hit.Sneak) sb.Append(" SNEAK");
                 if (hit.StaggerCrit) sb.Append(" CRIT");
