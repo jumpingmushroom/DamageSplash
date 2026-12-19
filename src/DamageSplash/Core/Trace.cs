@@ -113,6 +113,7 @@ namespace DamageSplash.Core
                 + Mathf.RoundToInt(PluginConfig.EdgeFlashPercent.Value * 100f) + "%)" + (flashed ? " FLASH" : ""));
         }
 
+#if DEBUG
         public static string Summary()
         {
             return "DamageSplash trace: " + _numbers + " numbers (" + _withContext + " with context, "
@@ -130,6 +131,7 @@ namespace DamageSplash.Core
             _selfHits = _flashes = 0;
             System.Array.Clear(_tiers, 0, _tiers.Length);
         }
+#endif
 
         private static string F(float v)
         {

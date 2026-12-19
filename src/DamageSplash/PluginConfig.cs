@@ -231,7 +231,9 @@ namespace DamageSplash
             cfg.SettingChanged += OnSettingChanged;
 
             // Presets apply on load only when the file was written by a fresh install: the
-            // stored entries are then the defaults, which already equal Festive.
+            // stored entries are then the defaults, which equal Festive except for Font. Festive
+            // names the AveriaSansLibre face, which is the one the prefab already carries, so
+            // "Vanilla" draws the same thing; the name cannot be resolved before a world loads.
         }
 
         private static ConfigDescription D(string desc, int order, AcceptableValueBase acceptable = null, bool advanced = false)
@@ -282,14 +284,21 @@ namespace DamageSplash
                 || e == Bounce || e == Jitter;
         }
 
+        /// <summary>Only the entries a look preset writes can make it stop describing what is
+        /// on screen. Tuning a preset never touches (tag words, thresholds, the flash shape) is
+        /// kept across preset changes and so does not flip the dropdown to Custom.</summary>
         private static bool IsVisual(ConfigEntryBase e)
         {
-#if DEBUG
-            if (e == DevCommandFile)
-                return false;
-#endif
-            return e != Enabled && e != Verbose && e != MaxDistance && e != HideZeros
-                && e != MaxAlive && e != Visibility && e != YieldToOtherMods && e != DebugSimulateConflict;
+            switch (e.Definition.Section)
+            {
+                case "2 Font":
+                case "3 Colours":
+                case "4 Animation":
+                    return true;
+                default:
+                    return e == MagnitudeScaling || e == ElementalTints || e == SneakEnabled || e == CritEnabled
+                        || e == KillEnabled || e == DotMergeWindow || e == HitMergeWindow || e == EdgeFlash;
+            }
         }
 
         public static void ApplyPreset(string name)

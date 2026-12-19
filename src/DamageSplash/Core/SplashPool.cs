@@ -15,7 +15,6 @@ namespace DamageSplash.Core
         public Vector3 Velocity;
         public float Timer;
         public float Duration;
-        public float Tilt;
         public float BaseFontSize;   // before the magnitude tier, so a kill can be resized
         public string Number;        // the number without its tag, for the same reason
         public float Value;          // the number as a number, so ticks can add into it
@@ -143,8 +142,8 @@ namespace DamageSplash.Core
             s.Offset = Vector3.zero;
             s.Velocity = Animation.InitialVelocity(ref s.Anim);
             s.Visible = false;
-            s.Tilt = Animation.Tilt(ref s.Anim);
-            s.Tr.localRotation = s.Tilt != 0f ? Quaternion.Euler(0f, 0f, s.Tilt) : Quaternion.identity;
+            float tilt = Animation.Tilt(ref s.Anim);
+            s.Tr.localRotation = tilt != 0f ? Quaternion.Euler(0f, 0f, tilt) : Quaternion.identity;
             s.Tr.localScale = Vector3.one * (style.Anim.PopDuration > 0f ? style.Anim.PopFrom : 1f);
             s.Go.SetActive(false);                              // positioned on the next update
             _active.Add(s);

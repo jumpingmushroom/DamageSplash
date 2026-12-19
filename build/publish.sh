@@ -84,4 +84,5 @@ fi
 echo "==> publishing $ZIP"
 echo "    a published version can never be replaced or deleted."
 cd "$ROOT"
-tcli publish --file "$ZIP" --token "$TCLI_AUTH_TOKEN"
+# The token goes through the environment, never argv, so it does not show in ps or history.
+TCLI_AUTH_TOKEN="$TCLI_AUTH_TOKEN" tcli publish --file "$ZIP"
